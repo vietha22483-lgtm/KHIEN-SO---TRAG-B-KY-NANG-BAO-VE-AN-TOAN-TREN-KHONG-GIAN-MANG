@@ -58,7 +58,7 @@ h2{font-size:28px}
 .hang{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .luoi2{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:22px;align-items:start}
 @media (max-width:900px){.luoi2{grid-template-columns:1fr!important}nav{order:3;flex-basis:100%;flex-wrap:nowrap;overflow-x:auto}nav button{flex:none}}
-/* thanh trên (bản 11): dòng tác giả chạy qua – chạy lại + ô đếm lượt chơi */
+/* Thanh trên: dòng tác giả và bộ đếm lượt truy cập chung. */
 header nav{flex:none}
 .tg{flex:1;min-width:0;overflow:hidden;white-space:nowrap;font-size:15px;color:#c7d2fe;padding:6px 0;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
@@ -69,10 +69,10 @@ header nav{flex:none}
 @media (prefers-reduced-motion:reduce){.tg-ray{animation:none}.tg{text-overflow:ellipsis}}
 .luot{flex:none;display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;font-size:14px;color:#d1fae5;
   background:linear-gradient(90deg,rgba(34,197,94,.18),rgba(56,189,248,.12));border:1px solid rgba(134,239,172,.4)}
-.luot b{font-size:17px;color:#86efac;font-variant-numeric:tabular-nums}
-.luot.nay b{animation:dap .6s 2}
+.luot-badge{display:block;height:22px;width:auto}
+.luot [hidden]{display:none}
 @media (max-width:900px){header nav{order:0;flex-basis:auto}.tg{order:3;flex-basis:100%;font-size:13px;padding:2px 0}}
-@media (max-width:600px){header{gap:8px}header nav{display:none}.logo b{font-size:21px}.luot{padding:4px 9px;margin-left:auto}.luot span{display:none}.nhom{font-size:0}.nhom select{font-size:15px;padding:5px 8px}}
+@media (max-width:600px){header{gap:8px}header nav{display:none}.logo b{font-size:21px}.luot{padding:4px 8px;margin-left:auto;font-size:12px}.luot-badge{height:20px}.nhom{font-size:0}.nhom select{font-size:15px;padding:5px 8px}}
 @media (max-width:600px){main{padding:12px 10px 80px}header{padding:8px 10px}nav button{padding:6px 10px;font-size:14px}.hero h1{font-size:36px}.chang{grid-template-columns:1fr}.den button{font-size:16px;min-height:70px}.tt-khung{font-size:18px;padding:16px}.kpi .the b{font-size:30px}h2{font-size:22px}.o-vai input{min-width:0}.the-in .vai{flex-wrap:wrap}.the-in .vai div{min-width:28%}}
 .bang-cuon{overflow-x:auto}
 img,canvas,textarea,input,select{max-width:100%}
@@ -4050,7 +4050,10 @@ body.ct-mo #phao{z-index:130}
     <button data-di="trang-chu">🗺️ Thành phố</button>
   </nav>
   <div class="tg" aria-label="Tác giả xây dựng app"><div class="tg-ray">✍️ Tác giả xây dựng app: <b>Cô Đặng Thị Việt Hà</b> — Giáo viên — Trường THCS Nguyễn Văn Linh, phường Cẩm Lệ, thành phố Đà Nẵng</div></div>
-  <div class="luot" id="luotChoi" title="Số lượt bấm «Vào chơi» trên máy này (app chạy không cần mạng nên chỉ đếm được trên từng máy)">👥 <b id="luotSo">0</b> <span>lượt chơi</span></div>
+  <div class="luot" title="Tổng lượt mở trang trên các thiết bị kể từ khi bật bộ đếm chung">
+    <img id="luotTruyCapBadge" class="luot-badge" alt="Tổng lượt truy cập" referrerpolicy="no-referrer" hidden>
+    <span id="luotTruyCapTrangThai" role="status">Lượt truy cập · —</span>
+  </div>
   <label class="nhom">Đang chơi: <select id="chonNhom"></select></label>
 </header>
 <main id="main"></main>
@@ -5200,13 +5203,32 @@ const MD_LINK="https://www.facebook.com/reel/977882054632245";
    (có nút dừng; dừng khi bấm «Vào chơi»). Không có file → im lặng chuyển sang nhạc WebAudio tự sáng tác.
    ⚠️ CHỈ đặt file khi đã được đơn vị sở hữu bài hát (Fanpage Niềm Tin Số / chiến dịch «Không Một Mình») đồng ý cho dùng. */
 const MD_MP3="bai-hat-khong-mot-minh.mp3";
-/* 👥 ĐẾM LƯỢT CHƠI: mỗi lần bấm «Vào chơi» (hoặc «Bỏ qua») ở màn mở đầu = 1 lượt. Lưu ở khoá riêng trong trình duyệt máy này,
-   không gắn tên ai; «Chơi lại từ đầu» không xoá số này. App chạy không cần mạng nên chỉ đếm được trên từng máy. */
-const LUOT_KHOA="khienso_luot_choi";
-function luotDoc(){try{return Math.max(0,parseInt(localStorage.getItem(LUOT_KHOA)||"0",10)||0);}catch(e){return 0;}}
-function luotVe(nay){const b=document.getElementById("luotSo");if(!b)return;b.textContent=luotDoc().toLocaleString("vi-VN");
-  const o=document.getElementById("luotChoi");if(o&&nay){o.classList.remove("nay");void o.offsetWidth;o.classList.add("nay");}}
-function luotCong(){if(CHUP)return;try{localStorage.setItem(LUOT_KHOA,String(luotDoc()+1));}catch(e){}luotVe(true);}
+/* Một lượt khi tải trang chính thức. Hits.sh giữ tổng chung cho mọi thiết bị. */
+function hienLuotTruyCap() {
+  const trang = "https://vietha22483-lgtm.github.io/KHIEN-SO---TRAG-B-KY-NANG-BAO-VE-AN-TOAN-TREN-KHONG-GIAN-MANG/Khien%20So.html";
+  if (location.origin + location.pathname !== trang) return;
+
+  const badge = document.getElementById("luotTruyCapBadge");
+  const trangThai = document.getElementById("luotTruyCapTrangThai");
+  trangThai.textContent = "Lượt truy cập · Đang tải";
+  const hetGio = setTimeout(() => {
+    trangThai.textContent = "Lượt truy cập · —";
+  }, 5000);
+
+  badge.addEventListener("load", () => {
+    clearTimeout(hetGio);
+    trangThai.hidden = true;
+    badge.hidden = false;
+  }, { once: true });
+  badge.addEventListener("error", () => {
+    clearTimeout(hetGio);
+    trangThai.textContent = "Lượt truy cập · —";
+  }, { once: true });
+
+  const nhan = encodeURIComponent("Lượt truy cập");
+  badge.src = "https://hits.sh/" + trang.slice("https://".length) +
+    ".svg?style=flat-square&label=" + nhan + "&color=166534&labelColor=17334d";
+}
 
 /* ---------- cảnh đêm Đà Nẵng (SVG 1600×900) ---------- */
 function MD_canh(){let s=20261022;const r=()=>(s=(s*9301+49297)%233280)/233280;
@@ -5347,7 +5369,7 @@ function MD_batDau(){const l=MD.lop;if(!l||MD.dong)return;const ch=l.querySelect
 function MD_xoaNgay(){MD_dungThoai();try{MD_tatNhac(0);}catch(e){}cancelAnimationFrame(MD.raf);
   if(MD.phim)window.removeEventListener("keydown",MD.phim,true);if(MD.co)window.removeEventListener("resize",MD.co);if(MD.an)document.removeEventListener("visibilitychange",MD.an);
   if(MD.lop)MD.lop.remove();MD.lop=null;document.documentElement.classList.remove("md-mo");}
-function MD_dong(kieu){if(!MD.lop||MD.dong)return;if(MD.chup){return;}MD.dong=true;const vao=kieu==="vao";luotCong();MD_dungThoai();try{dungGiong();}catch(e){}
+function MD_dong(kieu){if(!MD.lop||MD.dong)return;if(MD.chup){return;}MD.dong=true;const vao=kieu==="vao";MD_dungThoai();try{dungGiong();}catch(e){}
   MD_tatNhac(vao?.9:.25);
   if(MD.phim)window.removeEventListener("keydown",MD.phim,true);if(MD.co)window.removeEventListener("resize",MD.co);if(MD.an)document.removeEventListener("visibilitychange",MD.an);
   const lop=MD.lop;lop.classList.add(vao?"md-ra":"md-ra-nhanh");if(vao)am("dung");
@@ -12195,7 +12217,7 @@ $("#logoNho").innerHTML=khienSVG(38,false);
 const sel=$("#chonNhom");["Cả lớp"].concat([1,2,3,4,5,6,7,8].map(i=>"Nhóm "+i)).forEach(n=>{const o=document.createElement("option");o.textContent=n;sel.appendChild(o);});
 sel.value=KHO.nhom||"Cả lớp";sel.onchange=()=>{KHO.nhom=sel.value;luuKho();};
 const H0=docHash();if(location.hash){CHUP=true;document.body.classList.add("chup");}
-luotVe();if(H0.ten==="mo-dau"){di("trang-chu",{});moDau({chup:true,cau:H0.o.cau});}else if(H0.ten==="chien-thang"){di("trang-chu",{mau:"2"});moChienThang({chup:true,cau:H0.o.cau});}else{di(H0.ten,H0.o);if(!location.hash)moDau({});}
+hienLuotTruyCap();if(H0.ten==="mo-dau"){di("trang-chu",{});moDau({chup:true,cau:H0.o.cau});}else if(H0.ten==="chien-thang"){di("trang-chu",{mau:"2"});moChienThang({chup:true,cau:H0.o.cau});}else{di(H0.ten,H0.o);if(!location.hash)moDau({});}
 window.addEventListener("hashchange",()=>{const h=docHash();if(h.ten==="mo-dau"){CT_dong(true);di("trang-chu",{});moDau({chup:CHUP,cau:h.o.cau});return;}if(h.ten==="chien-thang"){if(MD.lop)MD_xoaNgay();di("trang-chu",{mau:"2"});moChienThang({chup:CHUP,cau:h.o.cau});return;}CT_dong(true);if(MD.lop)MD_dong("bo");di(h.ten,h.o);});
 window.addEventListener("resize",()=>{if(MAN==="ban-cua-co")di("ban-cua-co",THAM);});
 </script>
